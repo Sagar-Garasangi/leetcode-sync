@@ -14751,6 +14751,7 @@ function addToSubmissions(params) {
   const {
     response,
     lastTimestamp,
+    language = "",
     filterDuplicateSecs,
     submissions_dict,
     submissions,
@@ -14762,6 +14763,10 @@ function addToSubmissions(params) {
       return false;
     }
     if (submission.statusDisplay !== "Accepted") {
+      continue;
+    }
+
+    if (language && submission.lang !== language) {
       continue;
     }
     const name = normalizeName(submission.title);
@@ -14793,6 +14798,7 @@ async function sync(inputs) {
     destinationFolder,
     verbose,
     commitHeader,
+    language = "",
   } = inputs;
 
   const octokit = new Octokit({
@@ -14892,6 +14898,7 @@ async function sync(inputs) {
       !addToSubmissions({
         response,
         lastTimestamp,
+        language,
         filterDuplicateSecs,
         submissions_dict,
         submissions,
@@ -19547,6 +19554,7 @@ module.exports = JSON.parse('[[[0,44],"disallowed_STD3_valid"],[[45,46],"valid"]
 var __webpack_exports__ = {};
 // This entry need to be wrapped in an IIFE because it need to be isolated against other modules in the chunk.
 (() => {
+
 const action = __nccwpck_require__(3348);
 const config = __nccwpck_require__(1811);
 const core = __nccwpck_require__(2186);
@@ -19556,7 +19564,9 @@ const TEST_MODE = process.argv.includes("test");
 
 async function main() {
   let githubToken, owner, repo, leetcodeCSRFToken, leetcodeSession;
-  let filterDuplicateSecs, destinationFolder;
+  let filterDuplicateSecs, destinationFolder, verbose, commitHeader;
+  let language = "";
+
   if (TEST_MODE) {
     if (
       !config.GITHUB_TOKEN ||
@@ -19565,17 +19575,20 @@ async function main() {
       !config.LEETCODE_SESSION
     ) {
       throw new Error(
-        "Missing required configuration in src/test_config.js needed to run the test",
+        "Missing required configuration in src/test_config.js needed to run the test"
       );
     }
+
     githubToken = config.GITHUB_TOKEN;
     [owner, repo] = config.GITHUB_REPO.split("/");
     leetcodeCSRFToken = config.LEETCODE_CSRF_TOKEN;
     leetcodeSession = config.LEETCODE_SESSION;
     filterDuplicateSecs = config.FILTER_DUPLICATE_SECS;
     destinationFolder = config.DESTINATION_FOLDER;
-    verbose = config.VERBOSE.toString(); // Convert to string to match core.getInput('verbose') return type
+    verbose = config.VERBOSE.toString();
     commitHeader = config.COMMIT_HEADER;
+    language = (config.LANGUAGE || "").trim().toLowerCase();
+
   } else {
     githubToken = core.getInput("github-token");
     owner = context.repo.owner;
@@ -19586,6 +19599,7 @@ async function main() {
     destinationFolder = core.getInput("destination-folder");
     verbose = core.getInput("verbose");
     commitHeader = core.getInput("commit-header");
+    language = core.getInput("language").trim().toLowerCase();
   }
 
   await action.sync({
@@ -19598,11 +19612,13 @@ async function main() {
     destinationFolder,
     verbose,
     commitHeader,
+    language,
   });
 }
 
 main().catch((error) => {
   action.log(error.stack);
+
   if (!TEST_MODE) {
     core.setFailed(error);
   }
