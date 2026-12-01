@@ -22,13 +22,18 @@ inputs:
     required: false
     default: '.'
   verbose:
-    description: 'Adds submission percentiles and question numbers to the repo (requires an additional API call)'
+    description: 'Whether to enable verbose logging'
     required: false
     default: 'true'
   commit-header:
     description: 'How the automated commits should be prefixed'
     required: false
     default: 'Sync LeetCode submission'
+  language:
+    description: 'Submission language to sync'
+    required: false
+    default: ''
 runs:
   using: 'node20'
   main: 'dist/index.js'
+  

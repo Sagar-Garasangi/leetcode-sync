@@ -262,6 +262,7 @@ function addToSubmissions(params) {
   const {
     response,
     lastTimestamp,
+    language = "",
     filterDuplicateSecs,
     submissions_dict,
     submissions,
@@ -273,6 +274,10 @@ function addToSubmissions(params) {
       return false;
     }
     if (submission.statusDisplay !== "Accepted") {
+      continue;
+    }
+
+    if (language && submission.lang !== language) {
       continue;
     }
     const name = normalizeName(submission.title);
@@ -304,6 +309,7 @@ async function sync(inputs) {
     destinationFolder,
     verbose,
     commitHeader,
+    language = "",
   } = inputs;
 
   const octokit = new Octokit({
@@ -403,6 +409,7 @@ async function sync(inputs) {
       !addToSubmissions({
         response,
         lastTimestamp,
+        language,
         filterDuplicateSecs,
         submissions_dict,
         submissions,
