@@ -2,9 +2,7 @@
 name: Build Modified LeetCode Action
 
 on:
-  push:
-    branches:
-      - language-filter
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -19,6 +17,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: language-filter
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
